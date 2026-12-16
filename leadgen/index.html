@@ -29,7 +29,7 @@ h2 { font-weight: 750; font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: .98
 
 .hero { position: relative; min-height: min(56svh, 540px); display: flex; align-items: flex-end; overflow: hidden; }
 .print { position: absolute; inset: 0 0 0 auto; width: 64%; margin: 0; isolation: isolate; background: var(--blue); }
-.print img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; filter: grayscale(1) contrast(1.6) brightness(.82); mix-blend-mode: screen; }
+.print img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0% 62%; filter: grayscale(1) contrast(1.55) brightness(1.05); mix-blend-mode: screen; }
 .print::before { content: ""; position: absolute; inset: 0; z-index: 1; mix-blend-mode: multiply; opacity: .45; background: radial-gradient(circle, #2350D8 0 34%, transparent 36%) 0 0 / 4px 4px; }
 .shade { position: absolute; inset: 0; background: linear-gradient(90deg, #2350D8 37%, rgba(35, 80, 216, .8) 50%, rgba(35, 80, 216, 0) 70%), linear-gradient(0deg, #2350D8 0%, rgba(35, 80, 216, 0) 34%); }
 .hero .in { position: relative; width: 100%; padding-block: 5rem clamp(2rem, 5vh, 3.5rem); }
@@ -160,7 +160,7 @@ tr.grp td { border-top: 1px solid var(--edge); }
   .grid, .cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .cards, .more .grid, .steps { grid-template-columns: minmax(0, 1fr); }
   .print { width: 100%; inset: 0 0 auto 0; height: 78%; }
-  .print img { object-position: 22% 82%; }
+  .print img { object-position: 12% 50%; }
   .shade { background: linear-gradient(0deg, #2350D8 30%, rgba(35, 80, 216, .88) 46%, rgba(35, 80, 216, 0) 72%), linear-gradient(180deg, rgba(35, 80, 216, .85), rgba(35, 80, 216, 0) 18%); }
 }
 @media (max-width: 600px) {
@@ -207,7 +207,7 @@ tr.grp td { border-top: 1px solid var(--edge); }
 </head>
 <body>
 <header class="hero">
-  <figure class="print" aria-hidden="true"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/960px-Flammarion.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/500px-Flammarion.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/960px-Flammarion.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/1280px-Flammarion.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/1920px-Flammarion.jpg 1920w" sizes="(max-width: 860px) 100vw, 64vw" alt="" onerror="this.parentNode.remove()"></figure>
+  <figure class="print" aria-hidden="true"><img src="hero.jpg" alt="" onerror="this.parentNode.remove()"></figure>
   <div class="shade"></div>
   <a class="home" href="/">Magnus Nachtigall</a>
   <div class="in">
@@ -327,7 +327,7 @@ tr.grp td { border-top: 1px solid var(--edge); }
 </main>
 <footer class="in foot">
   <span>© 2026 Magnus Nachtigall</span>
-  <span>Bild: Holzstich aus Camille Flammarions „L’atmosphère“ (1888), gemeinfrei, über Wikimedia Commons</span>
+  <span>Bild: Pieter Bruegel d. Ä., Die Jäger im Schnee (1565), gemeinfrei, über Wikimedia Commons</span>
 </footer>
 <div class="dock" id="dock"><button class="primary" id="next"></button></div>
 <div id="toast" role="status"></div>
