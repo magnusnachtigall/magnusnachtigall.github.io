@@ -6,9 +6,9 @@
 <link rel="preconnect" href="https://upload.wikimedia.org">
 <link rel="preload" as="image" href="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/960px-Flammarion.jpg" imagesrcset="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/500px-Flammarion.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/960px-Flammarion.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/1280px-Flammarion.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Flammarion.jpg/1920px-Flammarion.jpg 1920w" imagesizes="(max-width: 860px) 300px, 75vw" fetchpriority="high">
 <title>Magnus Nachtigall</title>
-<meta name="description" content="Magnus Nachtigall, Fullstack-Entwickler, Master Informatik an der LMU München.">
+<meta name="description" content="Magnus Nachtigall, Agentic AI Engineer, Master Informatik an der LMU München.">
 <meta property="og:title" content="Magnus Nachtigall">
-<meta property="og:description" content="Fullstack-Entwickler, Master Informatik an der LMU München.">
+<meta property="og:description" content="Agentic AI Engineer, Master Informatik an der LMU München.">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://magnusnachtigall.dev/">
 <link rel="canonical" href="https://magnusnachtigall.dev/">
@@ -156,6 +156,15 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
 }
 @media (max-width: 520px) {
 }
+/* Projekte */
+.tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem; max-width: 760px; margin-top: 2.6rem; padding-bottom: 1.5rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: border-color .25s; }
+.tile .print { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.tile .tx { padding-left: 1.5rem; }
+.tile b { display: block; font-size: 1.7rem; line-height: 1.2; }
+.tile .tx > span { color: var(--soft); }
+.tile .go { padding-right: 1.5rem; font-size: 1.8rem; line-height: 1; transition: transform .25s; }
+.tile:hover, .tile:focus-visible { border-color: var(--ink); }
+.tile:hover .go { transform: translateX(.3rem); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rv { opacity: 1; transform: none; }
@@ -174,7 +183,7 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
   </span>
   <div class="in">
     <h1><span class="ln"><span>Magnus</span></span><span class="ln"><span>Nachtigall</span></span></h1>
-    <p><span class="de">Fullstack-Entwickler und Informatikstudent im Master an der LMU München.</span><span class="en">Full-stack developer and computer science master's student at LMU Munich.</span></p>
+    <p><span class="de">Agentic AI Engineer und Informatikstudent im Master an der LMU München.</span><span class="en">Agentic AI engineer and computer science master's student at LMU Munich.</span></p>
     <div class="acts">
       <a class="btn solid" href="mailto:magnus.b.nachtigall@gmail.com"><span class="de">E-Mail schreiben</span><span class="en">Send an email</span></a>
       <a class="btn" href="https://github.com/magnusnachtigall">GitHub</a>
@@ -198,28 +207,17 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
     </div>
   </section>
 
-  <section class="part" id="skills">
-    <div class="in rv d">
-      <h2><span class="de">Fullstack-Entwicklung</span><span class="en">Full-stack development</span></h2>
-    </div>
-    <figure class="print banner rv"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg/1280px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg/960px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg/1280px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg/1920px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg 1920w" sizes="(max-width: 860px) 330px, 100vw" alt="" loading="lazy" decoding="async"></figure>
-    <div class="in rv sk">
-      <div class="pg">
-      <h2 class="m"><span class="de">Fullstack-Entwicklung</span><span class="en">Full-stack development</span></h2>
-      <ul class="stack">
-        <li><span><span class="de">Sprachen</span><span class="en">Languages</span></span><span class="chips"><i>TypeScript</i><i>JavaScript</i><i>Python</i><i>Java</i><i>SQL</i><i>Haskell</i></span></li>
-        <li><span>Frontend</span><span class="chips"><i>React</i><i>Next.js</i><i>HTML</i><i>CSS</i><i>Responsive Design</i></span></li>
-        <li><span>Backend</span><span class="chips"><i>Node.js</i><i>REST-APIs</i><i>Supabase</i></span></li>
-      </ul>
-      </div>
-      <div class="pg">
-      <ul class="stack cont">
-        <li><span><span class="de">Datenbanken</span><span class="en">Databases</span></span><span class="chips"><i>PostgreSQL</i><i>MariaDB</i><i>MySQL</i><i><span class="de">Datenmodellierung</span><span class="en">Data modelling</span></i></span></li>
-        <li><span><span class="de">KI</span><span class="en">AI</span></span><span class="chips"><i>OpenAI API</i><i><span class="de">LLM-Integration</span><span class="en">LLM integration</span></i><i>Prompt Engineering</i><i>Machine Learning</i></span></li>
-        <li><span>DevOps</span><span class="chips"><i>Git</i><i>GitHub</i><i>GitLab CI</i><i>Docker</i><i>Playwright</i><i>Cypress</i></span></li>
-        <li><span><span class="de">Arbeitsweise</span><span class="en">Workflow</span></span><span class="chips"><i>Scrum</i><i>Agile</i><i>Jira</i></span></li>
-      </ul>
-      </div>
+  <section class="part" id="projekte">
+    <div class="in rv">
+      <h2><span class="de">Projekte</span><span class="en">Projects</span></h2>
+      <a class="tile" href="/leadgen/">
+        <figure class="print"><img src="/leadgen/hero.jpg" alt="" loading="lazy" decoding="async"></figure>
+        <span class="tx">
+          <b>Leadgen</b>
+          <span><span class="de">Findet passende Werbepartner, mit Ansprechpartner und <span style="white-space:nowrap">E-Mail.</span></span><span class="en">Finds suitable advertising partners, with contact person and email. The tool itself is in German.</span></span>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 
@@ -248,7 +246,7 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
   <section class="part kontakt" id="kontakt">
     <div class="in rv pg">
       <a class="mail" href="mailto:magnus.b.nachtigall@gmail.com">magnus.b.nachtigall@<wbr>gmail.com</a>
-      <p><span class="de">Offen für eine Werkstudentenstelle in der Fullstack-Entwicklung, gern in München.</span><span class="en">Open to a working-student role in full-stack development, ideally in Munich.</span></p>
+      <p><span class="de">Offen für eine Werkstudentenstelle im Bereich Agentic AI, gern in München.</span><span class="en">Open to a working-student role in agentic AI, ideally in Munich.</span></p>
       <div class="acts">
         <a class="btn solid" href="https://github.com/magnusnachtigall">GitHub</a>
         <a class="btn" href="https://www.linkedin.com/in/magnus-n-17bb34235/">LinkedIn</a>
@@ -259,7 +257,7 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
 
 <footer class="in foot">
   <span>© 2026 Magnus Nachtigall</span>
-  <span><span class="de">Bilder über Wikimedia Commons, gemeinfrei: Holzstich aus Camille Flammarions „L’atmosphère“ (1888); Dürer, Maria auf der Mondsichel (Metropolitan Museum, CC0); Bruegel, Turmbau zu Babel; Rembrandt, Faust (Metropolitan Museum, CC0).</span><span class="en">Images via Wikimedia Commons, public domain: wood engraving from Camille Flammarion’s “L’atmosphère” (1888); Dürer, Virgin on a Crescent (Metropolitan Museum, CC0); Bruegel, The Tower of Babel; Rembrandt, Faust (Metropolitan Museum, CC0).</span></span>
+  <span><span class="de">Bilder über Wikimedia Commons, gemeinfrei: Holzstich aus Camille Flammarions „L’atmosphère“ (1888); Dürer, Maria auf der Mondsichel (Metropolitan Museum, CC0); Bruegel, Jäger im Schnee; Rembrandt, Faust (Metropolitan Museum, CC0).</span><span class="en">Images via Wikimedia Commons, public domain: wood engraving from Camille Flammarion’s “L’atmosphère” (1888); Dürer, Virgin on a Crescent (Metropolitan Museum, CC0); Bruegel, The Hunters in the Snow; Rembrandt, Faust (Metropolitan Museum, CC0).</span></span>
 </footer>
 
 <script>
@@ -287,7 +285,7 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
   try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
   var hero = document.querySelector(".hero-print");
   var heroText = document.querySelector(".hero .in");
-  var figs = Array.prototype.slice.call(document.querySelectorAll(".print:not(.hero-print)"));
+  var figs = Array.prototype.slice.call(document.querySelectorAll(".print:not(.hero-print):not(.tile .print)"));
   var wide = window.matchMedia("(min-width: 861px)");
   var ticking = false;
   function par() {
