@@ -4,7 +4,7 @@ import { car } from './model.js';
 import { Wire } from './wire.js';
 import { SCENES, swap } from './stations.js';
 
-const API = '';   // Adresse des Vercel-Projekts, z. B. https://….vercel.app/api/rag
+const API = 'https://standzeit.vercel.app/api/rag';   // Adresse des Vercel-Projekts, z. B. https://….vercel.app/api/rag
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const de = (x, d = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }), still = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, ms)), by = Object.fromEntries(DOCS.map(d => [d.id, d]));
 let id, fault, halt, runs, base, n, sel, ctl = null, gen = 0;
