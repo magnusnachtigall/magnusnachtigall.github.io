@@ -8,7 +8,7 @@
 <title>Standzeit</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3'%3E%3Ccircle cx='32' cy='32' r='21'/%3E%3Ccircle cx='32' cy='32' r='8'/%3E%3Cpath d='M32 11v13M32 40v13M11 32h13M40 32h13'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="hero"><canvas id="car" role="img" aria-label="Drehbares Strichmodell eines Autos mit Motor"></canvas><a href="/">Magnus Nachtigall</a><h1>Standzeit</h1></header>
@@ -27,14 +27,18 @@
     <p id="ans"></p>
     <div class="cmp"><canvas id="fix" role="img" aria-label="Die Station beim Austausch"></canvas><figure id="cmpc"><figcaption></figcaption><svg role="img"></svg></figure></div>
     <dl id="sum"></dl>
+    <button type="button" id="tonet" hidden>Fall im Netz ansehen</button>
     <p id="cost"></p>
   </div>
+</section>
+<section id="onto"><h2 class="h">Ontologie der Linie</h2>
+  <div class="net"><nav id="crumb" aria-label="Weg im Netz"></nav><div class="pic"><canvas id="net" role="img" aria-label="Netz der Begriffe der Motorlinie. Alle Inhalte stehen auch in der Liste daneben."></canvas><div class="zoom"><button type="button" id="nin" aria-label="Näher">+</button><button type="button" id="nout" aria-label="Weiter weg">−</button></div></div><div id="netside" aria-live="polite"></div></div>
 </section>
 <section><h2 class="h">Unterlagen</h2><div class="docs" id="docs"></div></section>
 </main>
 <footer><span>© 2026 Magnus Nachtigall</span><span>Maschinen, Messwerte und PDFs sind erfunden.</span></footer>
 <dialog id="view"><div class="bar"><b id="vt"></b><a id="vp" target="_blank" rel="noopener">PDF öffnen</a><button id="vc" type="button" aria-label="Schließen">✕</button></div><div class="page" id="sheet"></div></dialog>
-<script type="importmap">{"imports":{"/RAG/sim.js":"/RAG/sim.js?v=6","/RAG/search.js":"/RAG/search.js?v=6","/RAG/docs.js":"/RAG/docs.js?v=6","/RAG/model.js":"/RAG/model.js?v=6","/RAG/wire.js":"/RAG/wire.js?v=6","/RAG/stations.js":"/RAG/stations.js?v=6"}}</script>
-<script type="module" src="app.js?v=6"></script>
+<script type="importmap">{"imports":{"/RAG/sim.js":"/RAG/sim.js?v=7","/RAG/search.js":"/RAG/search.js?v=7","/RAG/docs.js":"/RAG/docs.js?v=7","/RAG/model.js":"/RAG/model.js?v=7","/RAG/wire.js":"/RAG/wire.js?v=7","/RAG/stations.js":"/RAG/stations.js?v=7","/RAG/onto.js":"/RAG/onto.js?v=7","/RAG/netz.js":"/RAG/netz.js?v=7"}}</script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

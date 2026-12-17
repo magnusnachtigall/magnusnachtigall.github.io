@@ -3,6 +3,8 @@ import { search, DOCS } from './search.js';
 import { car } from './model.js';
 import { Wire } from './wire.js';
 import { SCENES, swap } from './stations.js';
+import { netz } from './netz.js';
+import { faultNode, actNode } from './onto.js';
 
 const API = 'https://standzeit.vercel.app/api/rag';   // Adresse des Vercel-Projekts, z. B. https://….vercel.app/api/rag
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -61,7 +63,7 @@ const built = []; function look() { $('stage').querySelectorAll('canvas').forEac
 function button() { const g = $('go'); if (ctl) { g.disabled = true; g.textContent = 'Agent arbeitet …'; } else { g.disabled = false; g.textContent = $('ana').hidden ? 'Was muss ausgetauscht werden?' : 'Neuer Fall'; } }
 function load(next) {
   gen++; if (ctl) ctl.abort(); ctl = null; act.m = -1; id = next; fault = caseOf(id); runs = STATIONS.map((_, m) => simulate(id, m)); base = runs[fault.m]; halt = alarmAt(base); n = halt; sel = fault.m;
-  $('case').textContent = `Fall ${id}, Teil ${halt} von ${N}`; $('ana').hidden = true; render(); button();
+  $('case').textContent = `Fall ${id}, Teil ${halt} von ${N}`; $('ana').hidden = true; net.clear(); render(); button();
 }
 function fresh() { let x, t = 0; do x = 1000 + Math.floor(Math.random() * 9000); while ((!valid(x) || fault && caseOf(x).m === fault.m && caseOf(x).fix === fault.fix) && t++ < 200); load(x); }
 $('new').onclick = fresh; $('mach').onclick = e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.i; render(); } };
@@ -72,6 +74,11 @@ $('docs').innerHTML = DOCS.map(d => `<button type="button" data-id="${d.id}"${d.
 let seen = {};
 function open(i, m) { const d = by[i]; if (!d) return; $('vt').textContent = `${d.id}  ${d.title}`; $('vp').href = `pdf/${d.id}.pdf`; $('sheet').style.cssText = `aspect-ratio:${d.ratio};width:min(${d.ratio > 1 ? '94vw' : '900px'}, 94vw)`; $('sheet').innerHTML = `<img src="img/${d.id}.webp" alt="${esc(d.lines.map(l => l[4]).join(' '))}">${bars(d, m)}`; if (!$('view').open) $('view').showModal(); $('view').scrollTop = 0; }
 $('docs').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.id); }; $('ana').onclick = e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id, seen[b.dataset.id]); }; $('ana').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('a[data-id]')) e.target.click(); }; $('vc').onclick = () => $('view').close(); $('view').onclick = e => { if (e.target === $('view')) $('view').close(); };
+
+/* ---------- Ontologie ---------- */
+const net = netz({ open: i => open(i, seen[i]) });
+function trail() { const a = acts[acts.length - 1], f = faultNode(fault.m, fault.kind), k = actNode[a.art], c = Object.keys(CH).filter(x => { const v = analyse(base, halt).channels[x]; return v && v.over; }), s = 's' + fault.m; if (!f || a.art !== fault.fix || !c.length) return; net.show({ title: `Fall ${id}`, ids: new Set([s, ...c, f, k, a.doc]), edges: [...c.flatMap(x => [[s, x], [x, f]]), [f, k], [a.doc, k]], steps: [['Alarm bei', s], ...c.map(x => ['auffällig', x]), ['dazu passt', f], ['belegt durch', a.doc], ['behoben mit', k]] }); $('tonet').hidden = false; }
+$('tonet').onclick = () => $('onto').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
 
 /* ---------- Agent ---------- */
 const step = (t, p = '') => { $('steps').querySelectorAll('.wait').forEach(x => x.remove()); $('steps').insertAdjacentHTML('beforeend', `<li><b>${esc(t)}</b>${p}</li><li class="wait"></li>`); }, calm = () => $('steps').querySelectorAll('.wait').forEach(x => x.remove());
@@ -86,14 +93,14 @@ async function handle(e, my) {
   if (e.t === 'read') step(`${STATIONS[e.m].name} geprüft`, `<p>${esc(e.f.join('. ') || 'in Ordnung')}</p>`);
   else if (e.t === 'search') { step('Unterlagen durchsucht', `<p>${esc(e.q)}</p>${found(e.docs)}`); if (e.docs[0]) show(e.docs[0].id); }
   else if (e.t === 'act') {
-    show(e.doc); step(actText(e.m, e.art), `<p>Grundlage: ${e.doc}, ${esc(by[e.doc].title)}</p>`); acts.push({ m: e.m, at: e.at, art: e.art }); runs[e.m] = simulate(id, e.m, acts.filter(a => a.m === e.m)); sel = e.m; $('did').textContent = actText(e.m, e.art); $('res').hidden = false;
+    show(e.doc); step(actText(e.m, e.art), `<p>Grundlage: ${e.doc}, ${esc(by[e.doc].title)}</p>`); acts.push({ m: e.m, at: e.at, art: e.art, doc: e.doc }); runs[e.m] = simulate(id, e.m, acts.filter(a => a.m === e.m)); sel = e.m; $('did').textContent = actText(e.m, e.art); $('res').hidden = false;
     if (!fixScene) fixScene = scene(() => { const o = $('fix'), c = o.cloneNode(); o.replaceWith(c); if (o.dataset.on) drop(o); c.dataset.on = 1; return c; }, () => acts[acts.length - 1].m); fixScene(); Object.assign(act, { m: e.m, art: e.art, t0: performance.now() + 500 });
     $('cmpc').querySelector('figcaption').textContent = `${CH[crit].name} in ${CH[crit].unit}`; compare(e.at); if (!still) $('did').scrollIntoView({ behavior: 'smooth', block: 'center' }); await wait(still ? 0 : 2900);
     while (n < e.n && ok()) { n++; compare(n); if (n % 3 === 0) render(); await wait(still ? 0 : 70); } if (!ok()) return; render(); step(e.ok ? 'Alarm ist weg' : 'Alarm bleibt, neue Suche');
   }
 }
 async function analyseCase() {
-  const my = ++gen; ctl = new AbortController(); button(); seen = {}; acts = []; $('steps').innerHTML = '<li class="wait"></li>'; $('sheet0').innerHTML = ''; $('ans').innerHTML = ''; $('sum').innerHTML = ''; $('cost').textContent = ''; $('res').hidden = true; $('ana').hidden = false; $('ana').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  const my = ++gen; ctl = new AbortController(); button(); seen = {}; acts = []; $('steps').innerHTML = '<li class="wait"></li>'; $('sheet0').innerHTML = ''; $('ans').innerHTML = ''; $('sum').innerHTML = ''; $('cost').textContent = ''; $('tonet').hidden = true; net.clear(); $('res').hidden = true; $('ana').hidden = false; $('ana').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
   crit = Object.keys(CH).map(c => [base.rows.filter(r => r[c] > CH[c].limit).length, c]).sort((a, b) => b[0] - a[0])[0][1]; const fail = t => { calm(); $('steps').insertAdjacentHTML('beforeend', `<li><b>${esc(t)}</b></li>`); }; let text = '';
   try {
     if (!API) throw Object.assign(new Error('Haiku ist noch nicht verbunden'), { off: 1 });
@@ -102,7 +109,7 @@ async function analyseCase() {
     for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); if (!l) continue; const e = JSON.parse(l); if (my !== gen) return; if (e.t === 'text') { text += e.d; if (acts.length) $('ans').innerHTML = cite(text); } else if (e.t === 'clear') { text = ''; $('ans').innerHTML = ''; } else if (e.t === 'error') throw new Error(e.d); else if (e.t === 'end') end = e; else await handle(e, my); } }
     calm(); if (!acts.length) return fail(text || 'Haiku hat keine Maßnahme gefunden.');
     while (n < N && my === gen) { n = Math.min(N, n + 2); compare(n); if (n % 6 === 0 || n === N) render(); await wait(still ? 0 : 30); } if (my !== gen) return;
-    $('sum').innerHTML = `<div><dt>Ausschuss ohne Eingriff</dt><dd>${bad(base, halt)} Teile</dd></div><div><dt>mit Eingriff</dt><dd>${bad(runs[fault.m], halt)} Teile</dd></div>`; if (end) $('cost').textContent = `Claude Haiku 5.5, ${end.tokens.toLocaleString('de-DE')} Tokens, ${de(end.cent, 3)} US-Cent`;
+    trail(); $('sum').innerHTML = `<div><dt>Ausschuss ohne Eingriff</dt><dd>${bad(base, halt)} Teile</dd></div><div><dt>mit Eingriff</dt><dd>${bad(runs[fault.m], halt)} Teile</dd></div>`; if (end) $('cost').textContent = `Claude Haiku 5.5, ${end.tokens.toLocaleString('de-DE')} Tokens, ${de(end.cent, 3)} US-Cent`;
   } catch (x) {
     if (x.name === 'AbortError' || my !== gen) return; if (x.off || x instanceof TypeError) { const a = analyse(base, halt), q = `${STATIONS[fault.m].name} ${a.findings.join('. ')}`, h = search(q, 4); step(`${STATIONS[fault.m].name} geprüft`, `<p>${esc(a.findings.join('. '))}</p>`); step('Unterlagen durchsucht', found(h)); show(h[0].id); }
     fail(x instanceof TypeError ? 'Haiku ist nicht erreichbar' : x.message);
