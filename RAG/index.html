@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2350D8">
+<title>Verschleiß-Agent | Magnus Nachtigall</title>
+<meta name="description" content="Tech-Demo: erkennt Werkzeugverschleiß in simulierten Messdaten und findet die Ursache mit RAG und einem KI-Agenten.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232350D8'/%3E%3Cpath fill='%23F4F6FF' d='M13 48V16h11.700l7.600 22.900h.2L39.900 16H51v32h-7.300l.2-24h-.4l-8.400 24h-6.500l-8.300-24h-.3l.2 24z'/%3E%3C/svg%3E">
+<link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <canvas id="ridge" aria-hidden="true"></canvas><div class="shade"></div>
+  <a class="home" href="/">Magnus Nachtigall</a>
+  <div class="in">
+    <h1>Abrieb früh<br>erkennen</h1>
+    <p>Messwerte aus der Fräsmaschine schlagen Alarm. Ein Agent sucht in Fehlerkatalog, 8D-Berichten und Schichtbuch nach der Ursache. Alle Daten sind erfunden.</p>
+    <a class="btn solid" href="#maschinen">Demo ausprobieren</a>
+  </div>
+</header>
+<main>
+<section id="maschinen"><div class="in">
+  <h2>Sechs Maschinen im Blick</h2>
+  <p class="sub">Jede bearbeitet 240 Teile. Spul durch die Produktion und sieh, wann welche Maschine auffällt.</p>
+  <div class="time"><button id="play" type="button">Abspielen</button><input id="pos" type="range" min="10" max="240" value="160" aria-label="Produktionsstand in Teilen"><output id="posOut" for="pos"></output></div>
+  <div class="mach" id="mach"></div>
+  <div class="det">
+    <div class="det-h"><h3 id="detName"></h3><p id="detText" aria-live="polite"></p></div>
+    <div class="charts" id="charts"></div>
+    <div class="key"><span><svg viewBox="0 0 26 12"><path d="M0 8L8 5l8 3 10-5" fill="none" stroke="#F4F6FF" stroke-width="2"/></svg>Messwert, geglättet</span><span><svg viewBox="0 0 26 12"><rect width="26" height="12" fill="#F4F6FF" opacity=".16"/></svg>Bereich ohne Alarm</span><span><svg viewBox="0 0 26 12"><path d="M0 6h26" stroke="#F4F6FF" stroke-dasharray="5 4"/></svg>Grenzwert</span><span><svg viewBox="0 0 26 12"><path d="M13 1l6 10H7z" fill="#FFE27A"/></svg>erster Alarm</span><span><svg viewBox="0 0 26 12"><path d="M13 0v12" stroke="#F4F6FF" stroke-width="2" stroke-dasharray="2 2"/></svg>Werkzeugwechsel</span></div>
+    <details class="data"><summary>Messwerte als Tabelle</summary><div class="tbl" id="table"></div></details>
+  </div>
+</div></section>
+
+<section id="agent"><div class="in">
+  <h2>Ursache suchen</h2>
+  <p class="sub">Aus den Auffälligkeiten wird eine Suchanfrage. Die Antwort verweist auf die Dokumente, aus denen sie stammt.</p>
+  <div class="ask">
+    <form class="form" id="form">
+      <div class="seg" role="group" aria-label="Betriebsart"><button type="button" data-mode="local" aria-pressed="true">Ohne KI-Modell</button><button type="button" data-mode="claude" aria-pressed="false">Mit Claude</button></div>
+      <p class="hint" id="modeHint"></p>
+      <div class="pair" id="claudeBox" hidden>
+        <div><label for="q">Frage</label><input id="q" maxlength="400"></div>
+        <div><label for="model">Modell</label><select id="model"><option value="claude-haiku-5-5">Claude Haiku 5.5 (günstig)</option><option value="claude-sonnet-5-5" selected>Claude Sonnet 5.5</option><option value="claude-opus-5-5">Claude Opus 5.5</option></select></div>
+        <div><label for="key">Eigener Anthropic-API-Key</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></div>
+        <p class="hint">Der Key geht direkt an Anthropic und wird nicht gespeichert. Nach dem Neuladen ist er weg.</p>
+      </div>
+      <button class="solid" id="go" type="submit"></button>
+    </form>
+    <div id="out" aria-live="polite"><p class="hint">Hier erscheinen die Schritte und das Ergebnis.</p></div>
+  </div>
+</div></section>
+
+<section id="wissen"><div class="in">
+  <h2>Wissensbasis</h2>
+  <p class="sub" id="docCount"></p>
+  <div class="find"><label for="s">Symptom oder Frage</label><input id="s" type="search" placeholder="zum Beispiel: Alu klebt an der Schneide" autocomplete="off"></div>
+  <div class="sugg" id="sugg"></div>
+  <div class="docs" id="docs"></div><button class="more" id="more" type="button">Alle Dokumente zeigen</button>
+</div></section>
+
+<section id="test"><div class="in">
+  <h2>Wie gut klappt das?</h2>
+  <p class="sub">Beim Laden simuliert die Seite 300 neue Produktionsläufe und misst sich selbst. Die Daten sind sauberer als in einer echten Fertigung, die Werte zeigen also nur, dass das Verfahren funktioniert.</p>
+  <div class="figs" id="figs"></div><div class="tabs" id="tabs"></div>
+</div></section>
+
+<section id="bau"><div class="in">
+  <h2>So ist es gebaut</h2>
+  <div class="how">
+    <div><h3>Erkennung</h3><p>Die ersten 25 Teile bilden die Referenz. Danach überwacht eine EWMA-Regelkarte jede Messgröße. Das Sprachmodell rechnet nicht selbst, es bekommt fertige Auswertungen.</p></div>
+    <div><h3>Suche</h3><p>BM25 findet passende Wörter, der Vergleich von Buchstabengruppen auch Wortteile wie in „Werkzeugwechsel“. Reciprocal Rank Fusion führt beide Ranglisten zusammen.</p></div>
+    <div><h3>Agent</h3><p>Claude hat vier Werkzeuge: Übersicht, Messdaten, Werkzeughistorie und Suche. Nennt die Antwort ein Dokument, das nie gefunden wurde, streicht die Seite es durch.</p></div>
+    <div><h3>Für den echten Einsatz fehlt</h3><p>Echte Maschinendaten und Dokumente, semantische Embeddings für große Bestände, Zugriffsrechte, ein Server für den API-Key und Rückmeldung aus der Werkstatt. Entscheiden soll immer ein Mensch.</p></div>
+  </div>
+</div></section>
+</main>
+<footer class="in"><span>© 2026 Magnus Nachtigall</span><span>Privates Projekt. Maschinen, Messwerte und Dokumente sind frei erfunden.</span></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

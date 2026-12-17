@@ -158,6 +158,11 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
 }
 /* Projekte */
 .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem; max-width: 760px; margin-top: 2.6rem; padding-bottom: 1.5rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: border-color .25s; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.6rem; }
+.tiles .tile { max-width: none; margin-top: 0; align-content: start; }
+.print.plain::before, .print.plain::after { display: none; }
+.print.plain img { filter: none; mix-blend-mode: normal; }
+@media (max-width: 860px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
 .tile .print { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
 .tile .tx { padding-left: 1.5rem; }
 .tile b { display: block; font-size: 1.7rem; line-height: 1.2; }
@@ -210,6 +215,7 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
   <section class="part" id="projekte">
     <div class="in rv">
       <h2><span class="de">Projekte</span><span class="en">Projects</span></h2>
+      <div class="tiles">
       <a class="tile" href="/leadgen/">
         <figure class="print"><img src="/leadgen/hero.jpg" alt="" loading="lazy" decoding="async"></figure>
         <span class="tx">
@@ -218,6 +224,15 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
         </span>
         <span class="go" aria-hidden="true">→</span>
       </a>
+      <a class="tile" href="/RAG/">
+        <figure class="print plain"><img src="/RAG/hero.jpg" alt="" loading="lazy" decoding="async"></figure>
+        <span class="tx">
+          <b><span class="de">Verschleiß-Agent</span><span class="en">Tool Wear Agent</span></b>
+          <span><span class="de">Erkennt Werkzeugverschleiß in Messdaten und sucht die Ursache mit RAG und Claude.</span><span class="en">Spots tool wear in sensor data and looks up the cause with RAG and Claude. The demo is in German.</span></span>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+      </div>
     </div>
   </section>
 
