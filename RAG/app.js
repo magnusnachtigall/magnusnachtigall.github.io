@@ -5,7 +5,8 @@ import { Wire } from './wire.js';
 const API = '';   // Adresse des Vercel-Projekts, z. B. https://….vercel.app/api/rag
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const de = (x, d = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const runs = MACHINES.map(m => simulate(m.kind, m.seed)), by = Object.fromEntries(DOCS.map(d => [d.id, d]));
+let acts = [], runs = []; const build = () => { runs = MACHINES.map(m => simulate(m.kind, m.seed, acts.filter(a => a.m === m.id))); }; build();
+const by = Object.fromEntries(DOCS.map(d => [d.id, d]));
 let n = 170, sel = 1, timer = null, A = null;
 
 /* ---------- 3D ---------- */
@@ -47,7 +48,8 @@ function chart(fig) {
   let s = ''; for (const t of c === 'dia' ? [0, d.limit] : [0, d.limit]) s += `<text x="${l - 8}" y="${Y(t) + 4}" text-anchor="end">${t.toLocaleString('de-DE')}</text>`;
   for (const t of [1, 120, 240]) s += `<text x="${X(t - 1)}" y="${H - 1}" text-anchor="${t === 1 ? 'start' : t === 240 ? 'end' : 'middle'}">${t}</text>`;
   s += `<path d="M${l} ${Y(lo)}H${W}" stroke="#444"/><path d="M${l} ${Y(d.limit)}H${W}" stroke="#fff" stroke-dasharray="4 4"/>`; if (v) { const w = BAND * v.sd; s += `<rect x="${l}" width="${W - l}" y="${Y(v.mean + w)}" height="${Math.max(2, Y(v.mean - w) - Y(v.mean + w))}" fill="#fff" opacity=".16"/>`; }
-  if (A.change) s += `<path d="M${X(A.change)} 4V${H - b}" stroke="#999" stroke-dasharray="1 3"/><text x="${X(A.change) + 5}" y="14">Wechsel</text>`;
+  const mine = acts.filter(a => a.m === MACHINES[sel].id && a.at <= n); if (A.change && !mine.some(a => a.at === A.change)) s += `<path d="M${X(A.change)} 4V${H - b}" stroke="#999" stroke-dasharray="1 3"/><text x="${X(A.change) + 5}" y="14">Wechsel</text>`;
+  mine.forEach((a, i) => { s += `<path d="M${X(a.at)} 4V${H - b}" stroke="#fff"/><text x="${X(a.at) + 4}" y="${H - b - 6}" style="fill:#fff">${i + 1}</text>`; });
   s += `<path d="${x.slice(0, n).map((y, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`).join('')}" fill="none" stroke="#777" stroke-width=".8"/>`; if (v) s += `<path d="${v.ewma.map((y, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`).join('')}" fill="none" stroke="#fff" stroke-width="2"/>`;
   if (v && v.first !== null) { const q = X(v.first), y = Y(v.ewma[v.first]) - 9; s += `<path d="M${q} ${y}l-6-10h12z" fill="#fff"/>`; }
   s += `<path class="cur" stroke="#fff" d=""/>`; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s; svg.setAttribute('aria-label', `${d.name}, ${MACHINES[sel].id}, bis Teil ${n}`);
@@ -56,13 +58,14 @@ function chart(fig) {
 }
 function render() {
   $('pos').value = n; $('pos').style.setProperty('--p', `${(n - 10) / 2.3}%`); $('posOut').textContent = `Teil ${n} / ${N}`; const as = runs.map(r => analyse(r, n)); A = as[sel];
-  $('mach').querySelectorAll('button').forEach((b, i) => { const a = as[i], s = status(a); b.className = s === 'warn' || s === 'limit' ? 'al' : ''; b.setAttribute('aria-pressed', i === sel); b.lastChild.textContent = s === 'ok' ? 'ok' : s === 'wait' ? '…' : `${s === 'limit' ? 'Grenzwert' : 'Alarm'} ab ${a.alarm + 1}`; });
+  $('mach').querySelectorAll('button').forEach((b, i) => { const a = as[i], s = status(a); b.className = s === 'warn' || s === 'limit' ? 'al' : ''; b.setAttribute('aria-pressed', i === sel); b.lastChild.textContent = s === 'ok' ? 'ok' : s === 'fixed' ? 'behoben' : s === 'wait' ? '…' : `${s === 'limit' ? 'Grenzwert' : 'Alarm'} ab ${a.alarm + 1}`; });
   document.querySelectorAll('.chart').forEach(chart); ridge();
-  $('table').innerHTML = `<table><thead><tr><th>Teil</th>${Object.values(CH).map(d => `<th>${{ Spindelleistung: 'Leistung', 'Abweichung Durchmesser': 'Durchm.', 'Rauheit Ra': 'Rauheit' }[d.name] || d.name}<br>${d.unit}</th>`).join('')}<th>Temp.<br>°C</th></tr></thead><tbody>${runs[sel].rows.slice(0, n).map((r, i) => `<tr><td>${i + 1}</td>${Object.entries(CH).map(([c, d]) => `<td${!A.waiting && A.channels[c].first !== null && i >= A.channels[c].first ? ' class="over"' : ''}><span>${de(r[c], d.dec)}</span></td>`).join('')}<td>${de(r.temp, 1)}</td></tr>`).reverse().join('')}</tbody></table>`;
-  $('q').placeholder = `Was ist mit ${MACHINES[sel].id} los?`;
+  $('table').innerHTML = `<table><thead><tr><th>Teil</th>${Object.values(CH).map(d => `<th>${{ Spindelleistung: 'Leistung', 'Abweichung Durchmesser': 'Durchm.', 'Rauheit Ra': 'Rauheit' }[d.name] || d.name}<br>${d.unit}</th>`).join('')}<th>Temp.<br>°C</th></tr></thead><tbody>${runs[sel].rows.slice(0, n).map((r, i) => `<tr><td>${i + 1}</td>${Object.entries(CH).map(([c, d]) => `<td${!A.waiting && A.channels[c].first !== null && i >= A.channels[c].first && Math.abs(A.channels[c].ewma[i] - A.channels[c].mean) > BAND * A.channels[c].sd ? ' class="over"' : ''}><span>${de(r[c], d.dec)}</span></td>`).join('')}<td>${de(r.temp, 1)}</td></tr>`).reverse().join('')}</tbody></table>`;
+  $('q').placeholder = `Kümmer dich um ${MACHINES[sel].id}`; $('reset').hidden = !acts.length;
 }
 function stop() { clearInterval(timer); timer = null; $('play').innerHTML = ICON.play; $('play').setAttribute('aria-label', 'Abspielen'); }
 $('play').onclick = () => { if (timer) return stop(); if (n >= N) n = 10; $('play').innerHTML = ICON.stop; $('play').setAttribute('aria-label', 'Anhalten'); timer = setInterval(() => { n = Math.min(N, n + (still ? 10 : 1)); render(); if (n >= N) stop(); }, still ? 700 : 80); };
+$('reset').onclick = () => { stop(); acts = []; n = 170; build(); render(); };
 $('pos').oninput = e => { stop(); n = +e.target.value; render(); }; $('mach').onclick = e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.i; render(); redrawMill && redrawMill(); } };
 
 /* ---------- PDFs ---------- */
@@ -78,16 +81,17 @@ let seen = {}, ctl = null;
 function pages(list) { for (const h of list) { const d = by[h.id]; if (!d || seen[h.id]) continue; seen[h.id] = h.marks || []; $('hits').insertAdjacentHTML('beforeend', `<button type="button" class="page" data-id="${d.id}" style="aspect-ratio:${d.ratio}" aria-label="${d.id} ${esc(d.title)}"><img src="img/${d.id}.webp" alt="">${bars(d, h.marks)}</button>`); } }
 const cite = t => esc(t).replace(/\[([^\]]{3,60})\]/g, (m, x) => x.split(/\s*,\s*/).every(i => /^[A-Z0-9]{2}-\d+$/.test(i)) ? x.split(/\s*,\s*/).map(i => seen[i] ? `<a role="button" tabindex="0" data-id="${i}">${i}</a>` : `<s>${i}</s>`).join(', ') : m).replace(/\*\*/g, '');
 $('out').onclick = e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id, seen[b.dataset.id]); }; $('out').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('a[data-id]')) e.target.click(); };
+const run = to => new Promise(ok => { if (still) { n = to; render(); return ok(); } const t = setInterval(() => { if (n >= to) { clearInterval(t); return ok(); } n++; render(); }, 70); });
 const log = t => $('steps').insertAdjacentHTML('beforeend', `<li>${esc(t)}</li>`);
 $('ask').onsubmit = async e => {
   e.preventDefault(); if (ctl) ctl.abort(); const my = ctl = new AbortController(), q = $('q').value.trim() || $('q').placeholder; $('q').value = q; stop(); seen = {}; $('steps').innerHTML = ''; $('hits').innerHTML = ''; $('ans').innerHTML = ''; $('out').hidden = false; $('ans').className = 'busy'; let text = '';
   try {
     if (!API) throw Object.assign(new Error('Haiku ist noch nicht verbunden. Rechts stehen die Treffer aus der Suche.'), { local: true });
-    const r = await fetch(API, { method: 'POST', signal: my.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ frage: q, maschine: MACHINES[sel].id, teil: n }) });
+    const r = await fetch(API, { method: 'POST', signal: my.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ frage: q, maschine: MACHINES[sel].id, teil: n, eingriffe: acts }) });
     if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).error || 'Haiku antwortet gerade nicht.'), { local: true });
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); if (!l) continue; const m = JSON.parse(l);
-      if (m.t === 'text') { text += m.d; $('ans').innerHTML = cite(text); } else if (m.t === 'clear') { text = ''; $('ans').innerHTML = ''; } else if (m.t === 'tool') { log(m.name === 'linie' ? 'Linie gelesen' : m.name === 'messwerte' ? `${m.input.maschine}: ${m.note}` : `Suche: ${m.input.anfrage}`); if (m.docs) pages(m.docs); } else if (m.t === 'error') throw Object.assign(new Error(m.d), { local: !Object.keys(seen).length }); } }
+      if (m.t === 'text') { text += m.d; $('ans').innerHTML = cite(text); } else if (m.t === 'clear') { text = ''; $('ans').innerHTML = ''; } else if (m.t === 'tool' && m.act) { const a = m.act; sel = MACHINES.findIndex(x => x.id === a.m); log(`${a.m}: ${a.text}${a.lock ? `, ${a.lock} gesperrt` : ''}`); acts.push({ m: a.m, at: a.at, art: a.art }); n = a.at; build(); render(); await run(a.n); log(`${a.m} nach 15 Teilen: ${a.ok ? 'wieder in Ordnung' : 'Alarm bleibt'}`); } else if (m.t === 'tool') { if (!m.docs && m.name === 'eingriff') { log(m.note); continue; } log(m.name === 'linie' ? 'Linie gelesen' : m.name === 'messwerte' ? `${m.input.maschine}: ${m.note}` : `Suche: ${m.input.anfrage}`); if (m.docs) pages(m.docs); } else if (m.t === 'error') throw Object.assign(new Error(m.d), { local: !Object.keys(seen).length }); } }
     if (!text) throw new Error('Haiku hat keine Antwort geliefert.');
   } catch (x) {
     if (x.name === 'AbortError') return; if (x.local || x instanceof TypeError) { const a = analyse(runs[sel], n), m = MACHINES[sel].id, about = /\bM[1-6]\b/i.test(q) && !a.waiting && a.findings.length, qq = about ? a.findings.join('. ') : q; if (about) log(`${m}: ${a.findings.join(', ')}`); log(`Suche: ${qq}`); pages(search(qq, 4)); }

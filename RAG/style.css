@@ -17,7 +17,8 @@ h1 { font-size: clamp(2rem, 7.6vw, 8.4rem); } h2 { font-size: clamp(1.7rem, 4vw,
 .mach button:last-child { border-bottom: 0; } .mach b { font-weight: 700; font-size: 1.35rem; font-stretch: 100%; } .mach .st { color: var(--g); text-align: right; } .mach .al .st { color: var(--w); } .mach .al .st::before { content: "▲ "; font-family: sans-serif; font-size: .8em; }
 .mach button:hover { background: #111; } .mach button[aria-pressed=true] { background: #fff; color: #000; } .mach button[aria-pressed=true] .st { color: #000; }
 #mill { width: 100%; height: clamp(320px, 44vw, 620px); cursor: grab; touch-action: pan-y; }
-.time { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--l); }
+.time #reset { width: auto; padding: 0 var(--pad) 0 20px; border-right: 0; border-left: 1px solid var(--l); font: inherit; font-stretch: inherit; }
+.time { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; border-bottom: 1px solid var(--l); }
 .time button { width: 64px; height: 60px; border: 0; border-right: 1px solid var(--l); background: none; color: #fff; cursor: pointer; display: grid; place-items: center; } .time button:hover { background: #fff; color: #000; } .time svg { width: 16px; height: 16px; fill: currentColor; }
 .time output { padding: 0 var(--pad) 0 20px; min-width: 9.5rem; text-align: right; } input[type=range] { appearance: none; width: 100%; height: 60px; margin: 0; background: linear-gradient(#fff, #fff) 0 50% / var(--p, 50%) 1px no-repeat, linear-gradient(#444, #444) 0 50% / 100% 1px no-repeat; cursor: ew-resize; }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 9px; height: 28px; background: #fff; border: 0; border-radius: 0; } input[type=range]::-moz-range-thumb { width: 9px; height: 28px; background: #fff; border: 0; border-radius: 0; }
@@ -43,6 +44,7 @@ dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-heigh
 #sheet { margin: 20px auto 40px; cursor: auto; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 2rem; padding: 26px var(--pad) 40px; color: var(--g); font-size: 12.5px; }
 @media (max-width: 900px) {
+  .time { grid-template-columns: auto minmax(0, 1fr) auto; } .time #reset { grid-column: 1 / -1; width: 100%; border-left: 0; border-top: 1px solid var(--l); }
   .line, .data, .out { grid-template-columns: minmax(0, 1fr); } .mach { border-right: 0; border-bottom: 1px solid var(--l); } .mach button { min-height: 54px; grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: .6rem; } #mill { height: 78vw; } .tw { height: 300px; border-top: 1px solid var(--l); } .hits { padding: 0 var(--pad) 30px; } .hits .page { height: 420px; }
   .time output { min-width: 7.6rem; padding-left: 14px; } .docs { grid-template-columns: 1fr 1fr; } .ask button { min-width: 5.6rem; }
 }

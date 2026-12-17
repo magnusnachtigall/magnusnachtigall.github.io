@@ -8,19 +8,19 @@
 <title>Verschleiß-Agent</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3'%3E%3Ccircle cx='32' cy='32' r='21'/%3E%3Ccircle cx='32' cy='32' r='8'/%3E%3Cpath d='M32 11v13M32 40v13M11 32h13M40 32h13'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="martian.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="hero"><canvas id="car" role="img" aria-label="Drehbares Strichmodell eines Autos mit Motor"></canvas><a href="/">Magnus Nachtigall</a><h1>Verschleiß-Agent</h1></header>
 <main>
 <h2>Fräslinie Zylinderkopf</h2>
 <div class="line"><div class="mach" id="mach"></div><canvas id="mill" role="img" aria-label="Fräsmaschine bearbeitet einen Zylinderkopf"></canvas></div>
-<div class="time"><button id="play" type="button" aria-label="Abspielen"></button><input id="pos" type="range" min="10" max="240" value="170" aria-label="Produktionsstand in Teilen"><output id="posOut" for="pos"></output></div>
+<div class="time"><button id="play" type="button" aria-label="Abspielen"></button><input id="pos" type="range" min="10" max="240" value="170" aria-label="Produktionsstand in Teilen"><output id="posOut" for="pos"></output><button id="reset" type="button" hidden>Zurücksetzen</button></div>
 <canvas id="ridge" role="img" aria-label="Schwingungsspektrum der gewählten Maschine, eine Linie je fünf Teile"></canvas>
 <div class="hz"><span style="left:25%">1 kHz</span><span style="left:50%">2 kHz</span><span style="left:75%">3 kHz</span></div>
 <div class="data"><div class="charts" id="charts"></div><div class="tw" id="table" tabindex="0" aria-label="Messwerte"></div></div>
 
-<h2>Fragen</h2>
+<h2>Agent</h2>
 <form class="ask" id="ask"><label for="q">&gt;</label><input id="q" maxlength="300" autocomplete="off" enterkeyhint="send"><button id="go">Senden</button></form>
 <div class="out" id="out" hidden><div class="log"><ol id="steps"></ol><p id="ans" aria-live="polite"></p></div><div class="hits" id="hits"></div></div>
 
@@ -29,6 +29,7 @@
 </main>
 <footer><span>© 2026 Magnus Nachtigall</span><span>Maschinen, Messwerte und PDFs sind erfunden.</span></footer>
 <dialog id="view"><div class="bar"><b id="vt"></b><a id="vp" target="_blank" rel="noopener">PDF öffnen</a><button id="vc" type="button" aria-label="Schließen">✕</button></div><div class="page" id="sheet"></div></dialog>
-<script type="module" src="app.js"></script>
+<script type="importmap">{"imports":{"/RAG/core.js":"/RAG/core.js?v=3","/RAG/docs.js":"/RAG/docs.js?v=3","/RAG/model.js":"/RAG/model.js?v=3","/RAG/wire.js":"/RAG/wire.js?v=3"}}</script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

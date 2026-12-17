@@ -20,21 +20,26 @@ export const MACHINES = [
 function rng(a) {
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
-export function simulate(kind, seed) {
+export const ACTS = { werkzeugwechsel: 'Werkzeug gewechselt', kuehlschmierstoff: 'Kühlschmierstoff eingestellt', spindel: 'Spindel getauscht', warmlauf: 'Warmlauf gefahren' };
+// acts: Eingriffe [{ at, art }]. Nur der passende Eingriff behebt die Ursache, die anderen ändern nichts oder helfen kurz.
+export function simulate(kind, seed, acts = []) {
   const r = rng(seed * 7919 + 13);
   const g = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
   const u = (a, b) => a + (b - a) * r();
   const start = Math.round(u(70, 115)), rate = u(.8, 1.25);
-  const change = kind === 'lager' ? Math.round(start + u(45, 65)) : kind === 'ok' ? Math.round(u(90, 150)) : null;
+  let change = kind === 'lager' ? Math.round(start + u(45, 65)) : kind === 'ok' ? Math.round(u(90, 150)) : null;
   const rows = [];
+  for (const a of acts) if (a.art === 'werkzeugwechsel') change = a.at;
+  const FIX = { verschleiss: 'werkzeugwechsel', aufbau: 'kuehlschmierstoff', ausbruch: 'werkzeugwechsel', lager: 'spindel', thermik: 'warmlauf' }[kind];
+  const fix = acts.filter(a => a.art === FIX).map(a => a.at).sort((a, b) => a - b)[0] ?? Infinity, swap = kind === 'aufbau' ? Math.max(-1, ...acts.filter(a => a.art === 'werkzeugwechsel').map(a => a.at)) : -1;
   for (let i = 0; i < N; i++) {
-    const t = Math.max(0, i - start) * rate;
+    const done = i >= fix, fade = done ? Math.exp(-(i - fix + 1) / 2.5) : 1, t = Math.max(0, (done ? fix : i) - start) * rate * (kind === 'verschleiss' || kind === 'ausbruch' || kind === 'lager' ? (done ? 0 : 1) : 1);
     let power = 9 + .16 * g(), vib = 1.4 + .09 * g(), ra = .8 + .05 * g(), dia = 1.1 * g(), temp = 38 + .4 * g(), cool = 8.4 + .12 * g();
     if (kind === 'verschleiss') { power += .031 * t; ra += .0058 * t; vib += .0035 * t; }
-    if (kind === 'aufbau') { const s = Math.min(1, t / 45); cool -= 3.6 * s; ra += s * (.18 + .3 * Math.abs(g())); power += s * .45 * g(); }
-    if (kind === 'ausbruch' && i >= start) { vib += 1.7 * rate; ra += .42; power += .9; }
+    if (kind === 'aufbau') { const c0 = Math.min(1, t / 45) * fade, s = swap >= 0 && i >= swap ? c0 * Math.min(1, (i - swap) / 12) : c0; cool -= 3.6 * c0; ra += s * (.18 + .3 * Math.abs(g())); power += s * .45 * g(); }
+    if (kind === 'ausbruch' && i >= start && !done) { vib += 1.7 * rate; ra += .42; power += .9; }
     if (kind === 'lager') { vib += .021 * t; temp += .022 * t; ra += .0012 * t; }
-    if (kind === 'thermik') { const w = 1 - Math.exp(-t / 38); temp += 11 * w; dia += 9.4 * w * rate; }
+    if (kind === 'thermik') { const w = 1 - Math.exp(-t / 38); temp += 11 * w; dia += 9.4 * w * rate * fade; }
     rows.push({ power, vib, ra, dia, temp, cool });
   }
   return { rows, change, start: kind === 'ok' ? null : start };
@@ -65,19 +70,20 @@ export function analyse(run, upto) {
     for (let i = REF; i <= n - 5; i++) { const d = (mean(x.slice(i, i + 5)) - mean(x.slice(i - 5, i))) / s; if (d > step) { step = d; at = i; } }
     const diff = a => sd(a.slice(1).map((y, i) => y - a[i]));
     const jitter = diff(x.slice(-25)) / diff(x.slice(0, REF));
-    const over = first !== null, level = (mean(x.slice(-8)) - m) / s;
+    const over = Math.abs(ew[n - 1] - m) > K * SIG * s && first !== null, level = (mean(x.slice(-8)) - m) / s;
     let eta = null;
     if (over && slope > 0) eta = Math.max(0, Math.ceil((CH[c].limit - ew[n - 1]) / slope));
     out.channels[c] = { mean: m, sd: s, ewma: ew, first, over, slope, step, at, jitter, level, eta, now: ew[n - 1], limitHit: x.findIndex(v => v > CH[c].limit) };
-    if (over && (out.alarm === null || first < out.alarm)) out.alarm = first;
+    if (first !== null && (out.alarm === null || first < out.alarm)) out.alarm = first;
   }
   const C = out.channels, temp = rows.map(r => r.temp), cool = mean(rows.slice(-8).map(r => r.cool));
   const dT = mean(temp.slice(-8)) - mean(temp.slice(0, REF));
   const f = [];
-  if (out.alarm !== null) {
+  out.active = Object.values(C).some(c => c.over);
+  if (out.active) {
     if (C.vib.over && C.vib.step > 6) f.push(`Schwingung springt schlagartig bei Teil ${C.vib.at + 1}`);
     else if (C.vib.over) f.push('Schwingung steigt stetig');
-    if (C.power.over || C.power.jitter > 1.8) f.push(C.power.jitter > 1.8 ? 'Spindelleistung unruhig' : C.power.step > 4 && C.vib.step > 6 ? 'Spindelleistung springt im selben Moment' : 'Spindelleistung steigt stetig über viele Teile');
+    if (C.power.over || C.power.jitter > 1.8 && cool < 7) f.push(C.power.jitter > 1.8 ? 'Spindelleistung unruhig' : C.power.step > 4 && C.vib.step > 6 ? 'Spindelleistung springt im selben Moment' : 'Spindelleistung steigt stetig über viele Teile');
     if (C.ra.jitter > 2.2) f.push('Rauheit streut stark von Teil zu Teil'); else if (C.ra.over) f.push('Rauheit erhöht');
     if (cool < 7) f.push(`Konzentration Kühlschmierstoff niedrig (${cool.toFixed(1).replace('.', ',')} Prozent)`);
     if (C.dia.over) f.push(dT > 4 ? 'Durchmesser driftet zusammen mit der Spindeltemperatur' : 'Durchmesser driftet');
@@ -92,6 +98,7 @@ export function analyse(run, upto) {
 export function status(a) {
   if (a.waiting) return 'wait';
   if (a.alarm === null) return 'ok';
+  if (!a.active) return 'fixed';
   return Object.entries(a.channels).some(([c, v]) => v.over && Math.abs(v.now) > CH[c].limit) ? 'limit' : 'warn';
 }
 
