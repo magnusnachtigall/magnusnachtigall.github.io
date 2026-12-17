@@ -1,8 +1,8 @@
 // WebGL: schwarze Flächen verdecken, weiße Linien darüber; verdeckte Linien schimmern schwach durch.
 const VS = `#version 300 es
-in vec3 a; in vec3 b; in vec2 op; in vec2 q; uniform mat4 M; uniform vec2 R; uniform float W; uniform float X; out float o;
+in vec3 a; in vec3 b; in vec2 op; in vec2 q; uniform mat4 M; uniform vec2 R; uniform float W; uniform float X; uniform float K; out float o;
 void main(){ vec4 A=M*vec4(a,1.),B=M*vec4(b,1.); float n=.02; if(A.w<n){A=mix(A,B,(n-A.w)/(B.w-A.w));} if(B.w<n){B=mix(B,A,(n-B.w)/(A.w-B.w));}
-vec2 s=A.xy/A.w*R,t=B.xy/B.w*R,d=t-s; float l=length(d); d=l<1e-4?vec2(1.,0.):d/l; vec4 p=mix(A,B,q.x); p.xy+=(vec2(-d.y,d.x)*q.y+d*(q.x*2.-1.)*.5)*W/R*p.w; p.z-=.0012*p.w; gl_Position=p; o=mix(op.x,op.y,X); }`;
+vec2 s=A.xy/A.w*R,t=B.xy/B.w*R,d=t-s; float l=length(d); d=l<1e-4?vec2(1.,0.):d/l; vec4 p=mix(A,B,q.x); p.xy+=(vec2(-d.y,d.x)*q.y+d*(q.x*2.-1.)*.5)*W/R*p.w; p.z-=.0012*p.w; gl_Position=p; o=min(1.,mix(op.x,op.y,X)*K); }`;
 const FS = `#version 300 es
 precision mediump float; in float o; out vec4 c; void main(){ c=vec4(vec3(o),o); }`;
 const VF = `#version 300 es
@@ -33,10 +33,10 @@ export class Wire {
   draw(cam, width = 1.15) {
     const g = this.g, c = this.c, d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const M = camera({ ...cam, aspect: w / h }); g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 1); g.depthMask(true); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
-    const ms = this.parts.map(({ p }) => { const k = Math.cos(p.rot), s = Math.sin(p.rot); return mul(M, [k, s, 0, 0, -s, k, 0, 0, 0, 0, 1, 0, ...p.pos, 1]); });
-    g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.useProgram(this.F); this.parts.forEach((P, i) => { if (!P.t) return; g.uniformMatrix4fv(g.getUniformLocation(this.F, 'M'), false, ms[i]); g.bindVertexArray(P.vf); g.drawArrays(g.TRIANGLES, 0, P.t); });
+    const ms = this.parts.map(({ p }) => { const k = Math.cos(p.rot), s = Math.sin(p.rot); return mul(M, p.axis === 'x' ? [1, 0, 0, 0, 0, k, s, 0, 0, -s, k, 0, ...p.pos, 1] : [k, s, 0, 0, -s, k, 0, 0, 0, 0, 1, 0, ...p.pos, 1]); });
+    g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.useProgram(this.F); this.parts.forEach((P, i) => { if (!P.t || P.p.k <= 0) return; g.uniformMatrix4fv(g.getUniformLocation(this.F, 'M'), false, ms[i]); g.bindVertexArray(P.vf); g.drawArrays(g.TRIANGLES, 0, P.t); });
     g.depthMask(false); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.useProgram(this.L); const U = n => g.getUniformLocation(this.L, n); g.uniform2f(U('R'), w, h); g.uniform1f(U('W'), width * d);
-    for (const x of [1, 0]) { x ? g.disable(g.DEPTH_TEST) : g.enable(g.DEPTH_TEST); g.uniform1f(U('X'), x); this.parts.forEach((P, i) => { g.uniformMatrix4fv(U('M'), false, ms[i]); g.bindVertexArray(P.va); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, P.n); }); }
+    for (const x of [1, 0]) { x ? g.disable(g.DEPTH_TEST) : g.enable(g.DEPTH_TEST); g.uniform1f(U('X'), x); this.parts.forEach((P, i) => { if (P.p.k <= 0) return; g.uniform1f(U('K'), P.p.k); g.uniformMatrix4fv(U('M'), false, ms[i]); g.bindVertexArray(P.va); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, P.n); }); }
     g.bindVertexArray(null);
   }
 }

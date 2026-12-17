@@ -5,31 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
-<title>Verschleiß-Agent</title>
+<title>Standzeit</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3'%3E%3Ccircle cx='32' cy='32' r='21'/%3E%3Ccircle cx='32' cy='32' r='8'/%3E%3Cpath d='M32 11v13M32 40v13M11 32h13M40 32h13'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="preload" href="martian.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="preload" href="michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<header class="hero"><canvas id="car" role="img" aria-label="Drehbares Strichmodell eines Autos mit Motor"></canvas><a href="/">Magnus Nachtigall</a><h1>Verschleiß-Agent</h1></header>
+<header class="hero"><canvas id="car" role="img" aria-label="Drehbares Strichmodell eines Autos mit Motor"></canvas><a href="/">Magnus Nachtigall</a><h1>Standzeit</h1></header>
 <main>
-<h2>Fräslinie Zylinderkopf</h2>
-<div class="line"><div class="mach" id="mach"></div><canvas id="mill" role="img" aria-label="Fräsmaschine bearbeitet einen Zylinderkopf"></canvas></div>
-<div class="time"><button id="play" type="button" aria-label="Abspielen"></button><input id="pos" type="range" min="10" max="240" value="170" aria-label="Produktionsstand in Teilen"><output id="posOut" for="pos"></output><button id="reset" type="button" hidden>Zurücksetzen</button></div>
-<canvas id="ridge" role="img" aria-label="Schwingungsspektrum der gewählten Maschine, eine Linie je fünf Teile"></canvas>
-<div class="hz"><span style="left:25%">1 kHz</span><span style="left:50%">2 kHz</span><span style="left:75%">3 kHz</span></div>
-<div class="data"><div class="charts" id="charts"></div><div class="tw" id="table" tabindex="0" aria-label="Messwerte"></div></div>
-
-<h2>Agent</h2>
-<form class="ask" id="ask"><label for="q">&gt;</label><input id="q" maxlength="300" autocomplete="off" enterkeyhint="send"><button id="go">Senden</button></form>
-<div class="out" id="out" hidden><div class="log"><ol id="steps"></ol><p id="ans" aria-live="polite"></p></div><div class="hits" id="hits"></div></div>
-
-<h2>Unterlagen</h2>
-<div class="docs" id="docs"></div>
+<section class="line" id="line">
+  <div class="top"><span id="case"></span><p id="state" aria-live="polite"></p><button id="new" type="button">Neuer Fall</button></div>
+  <div class="mach" id="mach"></div>
+  <div class="charts" id="charts"></div>
+  <figure class="spec"><figcaption id="specName"></figcaption><canvas id="ridge" role="img" aria-label="Schwingungsspektrum der gewählten Station"></canvas></figure>
+  <button id="go" type="button" disabled></button>
+</section>
+<section class="ana" id="ana" hidden>
+  <div class="work"><ol id="steps"></ol><div id="sheet0"></div></div>
+  <div id="res" hidden>
+    <h2 id="did"></h2>
+    <p id="ans"></p>
+    <div class="cmp"><canvas id="fix" role="img" aria-label="Die Station beim Austausch"></canvas><figure id="cmpc"><figcaption></figcaption><svg role="img"></svg></figure></div>
+    <dl id="sum"></dl>
+    <p id="cost"></p>
+  </div>
+</section>
+<section><h2 class="h">Unterlagen</h2><div class="docs" id="docs"></div></section>
 </main>
 <footer><span>© 2026 Magnus Nachtigall</span><span>Maschinen, Messwerte und PDFs sind erfunden.</span></footer>
 <dialog id="view"><div class="bar"><b id="vt"></b><a id="vp" target="_blank" rel="noopener">PDF öffnen</a><button id="vc" type="button" aria-label="Schließen">✕</button></div><div class="page" id="sheet"></div></dialog>
-<script type="importmap">{"imports":{"/RAG/core.js":"/RAG/core.js?v=3","/RAG/docs.js":"/RAG/docs.js?v=3","/RAG/model.js":"/RAG/model.js?v=3","/RAG/wire.js":"/RAG/wire.js?v=3"}}</script>
-<script type="module" src="app.js?v=3"></script>
+<script type="importmap">{"imports":{"/RAG/sim.js":"/RAG/sim.js?v=4","/RAG/search.js":"/RAG/search.js?v=4","/RAG/docs.js":"/RAG/docs.js?v=4","/RAG/model.js":"/RAG/model.js?v=4","/RAG/wire.js":"/RAG/wire.js?v=4","/RAG/stations.js":"/RAG/stations.js?v=4"}}</script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

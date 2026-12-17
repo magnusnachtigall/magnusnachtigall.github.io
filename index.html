@@ -160,8 +160,7 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
 .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem; max-width: 760px; margin-top: 2.6rem; padding-bottom: 1.5rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: border-color .25s; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.6rem; }
 .tiles .tile { max-width: none; margin-top: 0; align-content: start; }
-.print.plain::before, .print.plain::after { display: none; }
-.print.plain img { filter: none; mix-blend-mode: normal; }
+.print.menzel img { filter: grayscale(1) contrast(1.35) brightness(1.5); }
 @media (max-width: 860px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
 .tile .print { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
 .tile .tx { padding-left: 1.5rem; }
@@ -225,10 +224,10 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
         <span class="go" aria-hidden="true">→</span>
       </a>
       <a class="tile" href="/RAG/">
-        <figure class="print plain"><img src="/RAG/car.webp" alt="" loading="lazy" decoding="async"></figure>
+        <figure class="print menzel"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Adolph_Menzel_-_Eisenwalzwerk_-_Google_Art_Project.jpg/960px-Adolph_Menzel_-_Eisenwalzwerk_-_Google_Art_Project.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Adolph_Menzel_-_Eisenwalzwerk_-_Google_Art_Project.jpg/500px-Adolph_Menzel_-_Eisenwalzwerk_-_Google_Art_Project.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Adolph_Menzel_-_Eisenwalzwerk_-_Google_Art_Project.jpg/960px-Adolph_Menzel_-_Eisenwalzwerk_-_Google_Art_Project.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Adolph_Menzel_-_Eisenwalzwerk_-_Google_Art_Project.jpg/1280px-Adolph_Menzel_-_Eisenwalzwerk_-_Google_Art_Project.jpg 1280w" sizes="(max-width: 860px) 90vw, 560px" alt="" loading="lazy" decoding="async"></figure>
         <span class="tx">
-          <b><span class="de">Verschleiß-Agent</span><span class="en">Tool Wear Agent</span></b>
-          <span><span class="de">RAG mit Claude Haiku über 40 PDFs aus einer erfundenen Fräslinie.</span><span class="en">RAG with Claude Haiku over 40 PDFs from a fictional milling line. The demo is in German.</span></span>
+          <b>Standzeit</b>
+          <span><span class="de">KI-Agent erkennt Verschleiß an einer Motorlinie und tauscht das richtige Teil.</span><span class="en">AI agent spots wear on an engine line and replaces the right part. The demo is in German.</span></span>
         </span>
         <span class="go" aria-hidden="true">→</span>
       </a>
@@ -272,7 +271,7 @@ h2 { font-weight: 750; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95
 
 <footer class="in foot">
   <span>© 2026 Magnus Nachtigall</span>
-  <span><span class="de">Bilder über Wikimedia Commons, gemeinfrei: Holzstich aus Camille Flammarions „L’atmosphère“ (1888); Dürer, Maria auf der Mondsichel (Metropolitan Museum, CC0); Bruegel, Jäger im Schnee; Rembrandt, Faust (Metropolitan Museum, CC0).</span><span class="en">Images via Wikimedia Commons, public domain: wood engraving from Camille Flammarion’s “L’atmosphère” (1888); Dürer, Virgin on a Crescent (Metropolitan Museum, CC0); Bruegel, The Hunters in the Snow; Rembrandt, Faust (Metropolitan Museum, CC0).</span></span>
+  <span><span class="de">Bilder über Wikimedia Commons, gemeinfrei: Holzstich aus Camille Flammarions „L’atmosphère“ (1888); Dürer, Maria auf der Mondsichel (Metropolitan Museum, CC0); Bruegel, Jäger im Schnee; Rembrandt, Faust (Metropolitan Museum, CC0); Menzel, Eisenwalzwerk (1875).</span><span class="en">Images via Wikimedia Commons, public domain: wood engraving from Camille Flammarion’s “L’atmosphère” (1888); Dürer, Virgin on a Crescent (Metropolitan Museum, CC0); Bruegel, The Hunters in the Snow; Rembrandt, Faust (Metropolitan Museum, CC0); Menzel, The Iron Rolling Mill (1875).</span></span>
 </footer>
 
 <script>

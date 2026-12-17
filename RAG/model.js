@@ -12,7 +12,7 @@ function pchip(t) {
   };
 }
 export class Part {
-  constructor() { this.lines = []; this.tris = []; this.pos = [0, 0, 0]; this.rot = 0; }
+  constructor() { this.lines = []; this.tris = []; this.pos = [0, 0, 0]; this.rot = 0; this.axis = 'z'; this.k = 1; }
   line(p, a = .9, x = .1) { if (p.length > 1) this.lines.push({ p, a, x }); return this; }
   quad(a, b, c, d) { this.tris.push(a, b, c, a, c, d); return this; }
   box(x0, y0, z0, x1, y1, z1, a = .9, x = .1) {
@@ -192,3 +192,36 @@ export function frame() {
   for (let i = 0; i < 30; i++) f.line([[-.016, .306, .04 + i * .03], [.016, .306, .055 + i * .03]], .5, 0); for (let i = 0; i < 8; i++) f.line([[-.2605, .42 + i * .025, .7], [-.2605, .42 + i * .025, .86]], .5, 0);
   return f;
 }
+
+/* ---------- Kurbelgehäuse mit vier Zylindern, Oberseite z = 0 ---------- */
+export const BORES = [-.165, -.055, .055, .165];
+export function block() {
+  const b = new Part(); b.box(-.25, -.1, -.24, .25, .1, 0); b.box(-.25, -.125, -.24, .25, .125, -.15, .8);
+  for (const c of BORES) { b.turn('z', [c, 0, 0], [[.044, .0006], [.044, -.15]], { seg: 40, ribs: 8, a: .9, x: .3, solid: false }); b.circle('z', [c, 0, .0006], .048, .5, 0, 40); for (const w of [.6, 1.3, 1.9, 2.6, 3.7, 4.4, 5.0, 5.7]) b.circle('z', [c + .0515 * Math.cos(w), .062 * Math.sin(w), .0006], .004, .5, 0, 10); }
+  for (let i = 0; i < 5; i++) for (const s of [1, -1]) b.circle('z', [-.22 + i * .11, s * .084, .0006], .0075, .95, 0, 14);
+  for (let i = 0; i < 9; i++) for (const s of [1, -1]) b.line([[-.22 + i * .055, s * .1005, -.015], [-.22 + i * .055, s * .1005, -.14]], .45, 0); for (const s of [1, -1]) { b.line([[-.25, s * .1005, -.07], [.25, s * .1005, -.07]], .45, 0); b.circle('y', [-.14, s * .1255, -.195], .02, .7, 0, 20); b.circle('y', [.1, s * .1255, -.195], .014, .7, 0, 16); }
+  for (const s of [1, -1]) { b.circle('x', [s * .2505, 0, -.19], .034, .9, 0, 28); b.circle('x', [s * .2505, 0, -.19], .027, .5, 0, 28); for (let i = 0; i < 6; i++) b.circle('x', [s * .2505, .075 * Math.cos(i * 1.047), -.1 + .075 * Math.sin(i * 1.047)], .006, .6, 0, 8); }
+  return b;
+}
+/* Werkzeuge: Ursprung = Werkzeugspitze, nach oben */
+export function borer() {
+  const c = new Part(), o = { seg: 32, ribs: 6, a: 1, x: .42 }; c.turn('z', [0, 0, 0], [[.026, 0], [.031, .006], [.031, .05], [.024, .06], [.024, .2], [.034, .215], [.034, .25], [.05, .262], [.05, .285], [.044, .29]], o);
+  for (const s of [1, -1]) c.line([[s * .03, -.006, .012], [s * .043, 0, .016], [s * .043, 0, .03], [s * .03, -.006, .036], [s * .03, .006, .036], [s * .043, 0, .03]], 1, .55); for (let i = 0; i < 3; i++) c.line(Array.from({ length: 22 }, (_, k) => { const w = i * 2.094 + k * .14; return [.0245 * Math.cos(w), .0245 * Math.sin(w), .062 + k * .0064]; }), .7, .3); return c;
+}
+export function hone() {
+  const c = new Part(), o = { seg: 30, ribs: 0, a: 1, x: .42 }; c.turn('z', [0, 0, 0], [[.02, 0], [.034, .008], [.034, .02], [.028, .022], [.028, .098], [.034, .1], [.034, .112], [.016, .12]], o); c.turn('z', [0, 0, .12], [[.011, 0], [.011, .03], [.019, .036], [.019, .05], [.011, .056], [.011, .17], [.04, .18], [.04, .2]], { ...o, ribs: 4 });
+  for (let i = 0; i < 6; i++) { const w = i / 6 * 6.28319, p = (r, t, z) => [r * Math.cos(w + t), r * Math.sin(w + t), z]; for (const t of [-.17, .17]) c.line([p(.03, t, .024), p(.0425, t, .024), p(.0425, t, .096), p(.03, t, .096)], 1, .5); for (const z of [.024, .096]) c.line([p(.0425, -.17, z), p(.0425, .17, z)], 1, .5); for (let k = 1; k < 9; k++) c.line([p(.0425, -.17, .024 + k * .008), p(.0425, .17, .03 + k * .0074)], .55, .25); }
+  return c;
+}
+export function crank() {
+  const c = new Part(), M = [-.24, -.12, 0, .12, .24], P = [[-.18, 1], [-.06, -1], [.06, -1], [.18, 1]];
+  for (const x of M) c.turn('x', [x - .017, 0, 0], [[.03, 0], [.03, .034]], { seg: 28, ribs: 6 });
+  for (const [x, s] of P) { c.turn('x', [x - .018, 0, s * .045], [[.025, 0], [.025, .036]], { seg: 24, ribs: 4 }); for (const d of [-1, 1]) { const x0 = x + d * .019, x1 = x + d * .042, o = []; for (let i = 0; i <= 12; i++) { const w = Math.PI * i / 12; o.push([.034 * Math.cos(w), s * (.045 + .034 * Math.sin(w))]); } for (let i = 0; i <= 16; i++) { const w = Math.PI + Math.PI * (i / 16); o.push([.078 * Math.cos(w), s * (-.012 + .072 * Math.sin(w))]); } o.push(o[0]);
+    for (const q of [x0, x1]) { c.line(o.map(([y, z]) => [q, y, z]), .95, .08); for (let i = 1; i < o.length - 2; i++) c.tris.push([q, 0, 0], [q, o[i][0] * .98, o[i][1] * .98], [q, o[i + 1][0] * .98, o[i + 1][1] * .98]); } for (let i = 0; i < o.length - 1; i += 3) c.line([[x0, ...o[i]], [x1, ...o[i]]], .5, .04); for (let i = 0; i < o.length - 1; i++) c.quad([x0, o[i][0] * .98, o[i][1] * .98], [x1, o[i][0] * .98, o[i][1] * .98], [x1, o[i + 1][0] * .98, o[i + 1][1] * .98], [x0, o[i + 1][0] * .98, o[i + 1][1] * .98]); } }
+  c.turn('x', [.257, 0, 0], [[.05, 0], [.05, .014], [.02, .016], [.02, .05]], { seg: 32, ribs: 6 }); c.turn('x', [-.31, 0, 0], [[.016, 0], [.02, .006], [.02, .053]], { seg: 24, ribs: 4 }); return c;
+}
+export function wheel() { const w = new Part(); w.turn('x', [-.015, 0, 0], [[.05, 0], [.17, 0], [.17, .03], [.05, .03]], { seg: 72, ribs: 0 }); for (const r of [.163, .15, .075]) { w.circle('x', [-.0155, 0, 0], r, .5, 0, 64); w.circle('x', [.0155, 0, 0], r, .5, 0, 64); } for (let i = 0; i < 72; i++) { const a = i / 72 * 6.28319; w.line([[-.015, .1702 * Math.cos(a), .1702 * Math.sin(a)], [.015, .1702 * Math.cos(a + .05), .1702 * Math.sin(a + .05)]], .6, 0); } for (let i = 0; i < 6; i++) { const a = i * 1.0472; w.circle('x', [-.018, .038 * Math.cos(a), .038 * Math.sin(a)], .006, .9, 0, 8); w.line([[-.016, .075 * Math.cos(a), .075 * Math.sin(a)], [-.016, .15 * Math.cos(a), .15 * Math.sin(a)]], .35, 0); } w.turn('x', [-.03, 0, 0], [[.02, 0], [.05, .004], [.05, .056], [.02, .06]], { seg: 28, ribs: 6 }); return w; }
+export function grindbed() { const b = new Part(); b.box(-.48, -.16, -.26, .48, .5, -.16); for (const y of [-.07, .07]) b.box(-.46, y - .015, -.16, .46, y + .015, -.14, .7); b.box(-.46, -.1, -.14, -.335, .1, .1); b.turn('x', [-.335, 0, 0], [[.07, 0], [.07, .02], [.022, .025]], { seg: 32, ribs: 8 }); b.box(.345, -.08, -.14, .45, .08, .075); b.turn('x', [.345, 0, 0], [[.035, 0], [.035, -.018], [.012, -.038]], { seg: 24, ribs: 6 }); return b; }
+export function grindhead() { const b = new Part(); b.box(-.1, .15, -.16, .1, .48, -.06); b.box(.03, .12, -.06, .2, .42, .12, .9); b.turn('x', [.2, .27, .03], [[.06, 0], [.06, .1], [.045, .108]], { seg: 30, ribs: 14 }); return b; }
+export function column() { const f = new Part(); f.box(-.44, -.24, -.36, .44, .24, -.26); f.box(-.2, .24, -.36, .2, .5, .72); for (const x of [-.13, .13]) f.box(x - .02, .215, -.1, x + .02, .24, .7, .8); for (const x of [-.285, .285]) f.box(x - .03, -.06, -.26, x + .03, .06, -.12, .9); for (let i = 0; i < 4; i++) f.line([[-.44, -.15 + i * .1, -.2595], [.44, -.15 + i * .1, -.2595]], .5, 0); return f; }
+export function quill() { const s = new Part(); s.turn('z', [0, 0, 0], [[.045, 0], [.06, .01], [.06, .08], [.075, .085], [.075, .12]], { seg: 40, ribs: 10 }); s.box(-.11, -.1, .12, .11, .215, .4); for (let i = 0; i < 5; i++) s.line([[-.08, -.1005, .17 + i * .03], [.08, -.1005, .17 + i * .03]], .6, 0); s.turn('z', [0, .02, .4], [[.05, 0], [.05, .08], [.038, .09]], { seg: 28, ribs: 12, a: .8 }); return s; }
