@@ -1,5 +1,5 @@
 // Die vier Stationen als bewegte Strichmodelle
-import { frame, table, head, cutter, spindle, column, block, borer, hone, quill, crank, wheel, grindbed, grindhead, BORES } from './model.js';
+import { cutter, spindle, column, block, borer, hone, quill, crank, wheel, grindbed, grindhead, BORES } from './model.js';
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const CAM = { yaw: -1.08, pitch: .36, dist: 1.9, fov: .5, target: [0, .02, .12] };
 const bore = (tool, speed, path) => ({
@@ -7,8 +7,8 @@ const bore = (tool, speed, path) => ({
   move(p, t, j) { const T = 3.6, i = Math.floor(t / T) % 4, u = t / T % 1, x0 = BORES[(i + 3) % 4], x = x0 + (BORES[i] - x0) * ease(u / .16), z = path(u); p[2].pos = [x + j(), j(), z]; p[3].pos = [x + j() * .4, j() * .4, z + .288]; p[2].rot = t * speed; }
 });
 export const SCENES = [
-  { cam: { ...CAM, dist: 1.7, pitch: .4 }, parts: () => [frame(), table(), head(), cutter(), spindle()], tool: [3], spindle: [4], fixture: [1],
-    move(p, t, j) { const u = Math.abs(t * .16 % 2 - 1), x = -.3 + .6 * ease(u); p[3].pos = [x + j(), j(), .1115 + j()]; p[4].pos = [x + j() * .4, j() * .4, .1115]; p[3].rot = t * 9; } },
+  { cam: { ...CAM, pitch: .42, dist: 1.75, target: [0, .02, .06] }, parts: () => [column(), block(), cutter(), spindle()], tool: [2], spindle: [3], fixture: [0],
+    move(p, t, j) { const c = t * .12 % 2, back = c >= 1, x = (back ? -1 : 1) * (-.33 + .66 * ease((c % 1) / .82)), y0 = back ? .04 : -.04, y = y0 - 2 * y0 * ease((c % 1 - .84) / .16); p[2].pos = [x + j(), y + j(), .002 + j()]; p[3].pos = [x + j() * .4, y + j() * .4, .002]; p[2].rot = t * 9; } },
   bore(borer, 12, u => .07 - .2 * ease((u - .18) / .5) + .2 * ease((u - .72) / .22)),
   bore(hone, 5, u => u < .2 || u > .9 ? .05 : .05 - .1 * ease((u - .2) / .1) * ease((.9 - u) / .1) - .04 * Math.sin((u - .2) * 56) * ease((u - .25) / .08) * ease((.88 - u) / .08)),
   { cam: { yaw: -1.02, pitch: .38, dist: 1.95, fov: .5, target: [.02, .06, -.02] }, parts: () => { const c = crank(), w = wheel(); c.axis = w.axis = 'x'; return [grindbed(), c, w, grindhead()]; }, tool: [2], spindle: [3], fixture: [0],

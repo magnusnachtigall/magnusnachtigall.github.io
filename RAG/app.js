@@ -7,7 +7,7 @@ import { SCENES, swap } from './stations.js';
 const API = '';   // Adresse des Vercel-Projekts, z. B. https://….vercel.app/api/rag
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const de = (x, d = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }), still = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, ms)), by = Object.fromEntries(DOCS.map(d => [d.id, d]));
-let id, fault, halt, runs, base, n, sel, timer = null, ctl = null, gen = 0;
+let id, fault, halt, runs, base, n, sel, ctl = null, gen = 0;
 
 /* ---------- 3D ---------- */
 function stage(canvas, parts, tick, cam, drag = false) {
@@ -20,6 +20,7 @@ const narrow = innerWidth < 700;
 stage($('car'), () => { const c = car(); return [c.body, c.engine]; }, (p, c, dt, g) => { if (!g && !still) c.yaw += dt * .16; c.fov = innerWidth < innerHeight ? .95 : .5; return !still; }, { yaw: Math.PI - .7, pitch: .2, dist: narrow ? 9.6 : 6.6, fov: .5, target: [0, 0, narrow ? .6 : .42] }, true);
 const shake = m => { const r = runs[m].rows[Math.min(N, n) - 1], s = Math.max(0, r.vib - 1.5) * .0017; return () => still ? 0 : (Math.random() - .5) * s; };
 const act = { m: -1, art: '', t0: 0 };
+function drop(c) { const g = c.getContext('webgl2'), x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
 function scene(canvas, get) { let time = 0, cur = -1; return () => { const m = get(); if (m === cur) return; cur = m; const S = SCENES[m], c = canvas(); stage(c, S.parts, (p, cam, dt) => { if (!still) time += dt; const u = act.m === m ? (performance.now() - act.t0) / 2600 : 2; if (u > 0 && u < 1) { S.move(p, time, () => 0); swap(S, p, act.art, u, m); time -= dt; } else { p.forEach(x => { x.k = 1; }); S.move(p, time, shake(m)); } return !still || u < 1; }, { ...S.cam }); }; }
 
 /* ---------- Spektrum ---------- */
@@ -36,7 +37,8 @@ function ridge() {
 }
 
 /* ---------- Linie ---------- */
-$('mach').innerHTML = STATIONS.map((s, i) => `<button type="button" data-i="${i}"><canvas role="img" aria-label="Animation ${s.name}"></canvas><span><b>${s.name}</b><small>${s.job}</small></span></button>`).join('');
+$('mach').innerHTML = STATIONS.map((s, i) => `<button type="button" data-i="${i}"><b>${s.name}</b><small>${s.job}</small><em></em></button>`).join('');
+$('stage').innerHTML = STATIONS.map(s => `<canvas hidden role="img" aria-label="Animation ${s.name}"></canvas>`).join('');
 $('charts').innerHTML = Object.entries(CH).map(([c, d]) => `<figure class="chart" data-c="${c}"><figcaption><span>${d.name}<small>${d.note}</small></span><b></b></figcaption><svg role="img"></svg></figure>`).join('');
 function plot(svg, c, { run, a, upto, ghost, marks = [], H }) {
   const d = CH[c], W = Math.max(200, svg.clientWidth || 300), l = 30, b = 16, x = run.rows.map(r => r[c]), all = ghost ? x.concat(ghost.rows.map(r => r[c])) : x, hi = Math.max(d.limit * 1.1, ...all) * (ghost ? 1.12 : 1), lo = c === 'dia' ? Math.min(-3, ...all) : 0, X = i => l + i / (N - 1) * (W - l), Y = y => 6 + (hi - y) / (hi - lo) * (H - b - 6), v = a && a.channels[c], path = y => y.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join('');
@@ -50,16 +52,16 @@ function plot(svg, c, { run, a, upto, ghost, marks = [], H }) {
 }
 function render() {
   const as = runs.map(r => analyse(r, n)), al = as.findIndex(a => a.active), A = as[sel];
-  $('mach').querySelectorAll('button').forEach((b, i) => { b.className = as[i].active ? 'al' : ''; b.setAttribute('aria-pressed', i === sel); });
+  $('mach').querySelectorAll('button').forEach((b, i) => { b.className = as[i].active ? 'al' : ''; b.querySelector('em').textContent = as[i].active ? `▲ Alarm ab Teil ${as[i].alarm + 1}` : 'in Ordnung'; b.setAttribute('aria-pressed', i === sel); }); look();
   document.querySelectorAll('.chart').forEach(f => { const c = f.dataset.c, s = f.querySelector('svg'), v = A.channels[c]; plot(s, c, { run: runs[sel], a: A.waiting ? null : A, upto: n, H: s.clientHeight || 112 }); s.setAttribute('aria-label', `${CH[c].name} ${STATIONS[sel].name} bis Teil ${n}`); f.querySelector('b').textContent = v ? `${de(v.now, CH[c].dec)} ${CH[c].unit}` : ''; });
-  $('specName').textContent = `Schwingungsspektrum ${STATIONS[sel].name}, 0 bis 4 kHz, neueste Teile vorn`; ridge();
-  $('state').textContent = al >= 0 ? `Alarm: ${STATIONS[al].name}` : n > halt ? 'Alle Stationen laufen wieder' : 'Alle Stationen laufen';
+  $('specName').textContent = `Schwingungen beim ${STATIONS[sel].name}, 0 bis 4 kHz, neueste Teile vorn`; ridge();
+  $('state').textContent = al >= 0 ? `Alarm beim ${STATIONS[al].name}` : 'Kein Alarm mehr';
 }
-function button() { const g = $('go'); if (ctl) { g.disabled = true; g.textContent = 'Agent arbeitet …'; } else if (n < halt) { g.disabled = true; g.textContent = `Teil ${n} von ${N}`; } else { g.disabled = false; g.textContent = $('ana').hidden ? 'Was muss ausgetauscht werden?' : 'Neuer Fall'; } }
+const built = []; function look() { $('stage').querySelectorAll('canvas').forEach((c, i) => { c.hidden = i !== sel; if (i === sel && !built[i]) { built[i] = 1; scene(() => c, () => i)(); } }); }
+function button() { const g = $('go'); if (ctl) { g.disabled = true; g.textContent = 'Agent arbeitet …'; } else { g.disabled = false; g.textContent = $('ana').hidden ? 'Was muss ausgetauscht werden?' : 'Neuer Fall'; } }
 function load(next) {
-  gen++; if (ctl) ctl.abort(); ctl = null; clearInterval(timer); act.m = -1; id = next; fault = caseOf(id); runs = STATIONS.map((_, m) => simulate(id, m)); base = runs[fault.m]; halt = alarmAt(base); n = still ? halt : 8; sel = (fault.m + 1) % 4; if (still) sel = fault.m;
-  $('case').textContent = `Fall ${id}`; $('ana').hidden = true; render(); button();
-  if (!still) timer = setInterval(() => { if (document.hidden) return; n++; if (sel !== fault.m && analyse(runs[fault.m], n).active) sel = fault.m; render(); button(); if (n >= halt) clearInterval(timer); }, 60);
+  gen++; if (ctl) ctl.abort(); ctl = null; act.m = -1; id = next; fault = caseOf(id); runs = STATIONS.map((_, m) => simulate(id, m)); base = runs[fault.m]; halt = alarmAt(base); n = halt; sel = fault.m;
+  $('case').textContent = `Fall ${id}, Teil ${halt} von ${N}`; $('ana').hidden = true; render(); button();
 }
 function fresh() { let x, t = 0; do x = 1000 + Math.floor(Math.random() * 9000); while ((!valid(x) || fault && caseOf(x).m === fault.m && caseOf(x).fix === fault.fix) && t++ < 200); load(x); }
 $('new').onclick = fresh; $('mach').onclick = e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.i; render(); } };
@@ -85,7 +87,7 @@ async function handle(e, my) {
   else if (e.t === 'search') { step('Unterlagen durchsucht', `<p>${esc(e.q)}</p>${found(e.docs)}`); if (e.docs[0]) show(e.docs[0].id); }
   else if (e.t === 'act') {
     show(e.doc); step(actText(e.m, e.art), `<p>Grundlage: ${e.doc}, ${esc(by[e.doc].title)}</p>`); acts.push({ m: e.m, at: e.at, art: e.art }); runs[e.m] = simulate(id, e.m, acts.filter(a => a.m === e.m)); sel = e.m; $('did').textContent = actText(e.m, e.art); $('res').hidden = false;
-    if (!fixScene) fixScene = scene(() => { const o = $('fix'), c = o.cloneNode(); o.replaceWith(c); return c; }, () => acts[acts.length - 1].m); fixScene(); Object.assign(act, { m: e.m, art: e.art, t0: performance.now() + 500 });
+    if (!fixScene) fixScene = scene(() => { const o = $('fix'), c = o.cloneNode(); o.replaceWith(c); if (o.dataset.on) drop(o); c.dataset.on = 1; return c; }, () => acts[acts.length - 1].m); fixScene(); Object.assign(act, { m: e.m, art: e.art, t0: performance.now() + 500 });
     $('cmpc').querySelector('figcaption').textContent = `${CH[crit].name} in ${CH[crit].unit}`; compare(e.at); if (!still) $('did').scrollIntoView({ behavior: 'smooth', block: 'center' }); await wait(still ? 0 : 2900);
     while (n < e.n && ok()) { n++; compare(n); if (n % 3 === 0) render(); await wait(still ? 0 : 70); } if (!ok()) return; render(); step(e.ok ? 'Alarm ist weg' : 'Alarm bleibt, neue Suche');
   }
@@ -109,5 +111,5 @@ async function analyseCase() {
 $('go').onclick = () => { if ($('ana').hidden) analyseCase(); else { fresh(); $('line').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } };
 
 const want = +new URLSearchParams(location.search).get('fall'); if (want >= 1000 && want <= 9999 && valid(want)) load(want); else fresh();
-document.querySelectorAll('#mach canvas').forEach((c, i) => scene(() => c, () => i)());
+
 let rw = innerWidth; addEventListener('resize', () => { if (rw !== innerWidth) { rw = innerWidth; render(); if (acts.length && !$('ana').hidden) compare(n); } });

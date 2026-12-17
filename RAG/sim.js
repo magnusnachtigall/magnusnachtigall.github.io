@@ -7,9 +7,9 @@ export const CH = {
   dia: { name: 'Maßabweichung', note: 'Abstand vom Sollmaß', unit: 'µm', limit: 12, dec: 1 },
 };
 export const STATIONS = [
-  { name: 'Fräsen', job: 'Dichtfläche am Zylinderkopf', tool: 'Schneidplatten', hz: [1, 2, 3] },
+  { name: 'Fräsen', job: 'Dichtfläche am Motorblock', tool: 'Schneidplatten', hz: [1, 2, 3] },
   { name: 'Bohren', job: 'Zylinder im Motorblock', tool: 'Feinbohrschneide', hz: [.5, 1.5, 2.5, 3.5] },
-  { name: 'Honen', job: 'Zylinderwände glatt schleifen', tool: 'Honsteine', hz: [.8, 2.4] },
+  { name: 'Honen', job: 'Zylinderwände im Motorblock', tool: 'Honsteine', hz: [.8, 2.4] },
   { name: 'Schleifen', job: 'Lagerzapfen der Kurbelwelle', tool: 'Schleifscheibe', hz: [1.7, 3.4] },
 ];
 export const ACTS = { werkzeug: 'gewechselt', spindellager: 'Spindellager getauscht', kuehlschmierstoff: 'Kühlschmierstoff nachdosiert', warmlauf: 'Warmlauf gefahren', spannvorrichtung: 'Spannvorrichtung gereinigt', aufnahmekegel: 'Aufnahmekegel gereinigt' };
