@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/leadgen", "destination": "/leadgen/" },
+    { "source": "/RAG", "destination": "/RAG/" }
+  ],
+  "rewrites": [
+    { "source": "/leadgen/:path*", "destination": "https://leadgen-sandy-gamma.vercel.app/:path*" },
+    { "source": "/RAG/:path*", "destination": "https://standzeit.vercel.app/RAG/:path*" }
+  ]
+}
